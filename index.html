@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#522B78">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="KG스틸 식단">
-    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23522B78'/%3E%3Ccircle cx='90' cy='90' r='54' fill='%236B3B9B'/%3E%3Cg transform='translate(62, 60)' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M10 4v18'/%3E%3Cpath d='M4 4v8a6 6 0 0 0 12 0V4'/%3E%3Cpath d='M42 4v52'/%3E%3Cpath d='M42 4c-6 0-10 6-10 16v10h10'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23522B78'/%3E%3Ccircle cx='90' cy='90' r='54' fill='%236B3B9B'/%3E%3Cg transform='translate(62, 60)' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M10 4v18'/%3E%3Cpath d='M4 4v8a6 6 0 0 0 12 0V4'/%3E%3Cpath d='M42 4v52'/%3E%3Cpath d='M42 4c-6 0-10 6-10 16v10h10'/%3E%3C/g%3E%3C/svg%3E">
-    <title>KG스틸 구내식당 스마트 메뉴판</title>
-    <!-- Tailwind CSS -->
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23522B78'/%3E%3Ccircle cx='90' cy='90' r='58' fill='%236D3EA0'/%3E%3Cg transform='translate(62, 54)' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M12 4v20'/%3E%3Cpath d='M5 4v9a7 7 0 0 0 14 0V4'/%3E%3Cpath d='M44 4v64'/%3E%3Cpath d='M44 4c-7 0-12 7-12 19v12h12'/%3E%3C/g%3E%3C/svg%3E">
+    <link id="favicon-link" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23522B78'/%3E%3Ccircle cx='90' cy='90' r='58' fill='%236D3EA0'/%3E%3Cg transform='translate(62, 54)' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M12 4v20'/%3E%3Cpath d='M5 4v9a7 7 0 0 0 14 0V4'/%3E%3Cpath d='M44 4v64'/%3E%3Cpath d='M44 4c-7 0-12 7-12 19v12h12'/%3E%3C/g%3E%3C/svg%3E">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <title>KG스틸 식단</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
@@ -25,14 +26,14 @@
                     },
                     colors: {
                         kg: {
-                            purple: '#522B78',      /* KG 메인 딥 퍼플 */
-                            purpleDark: '#3E1F5C',  /* 호버/강조 다크 퍼플 */
-                            purpleLight: '#F3E8FF', /* 배지/아이콘 연보라 배경 */
-                            purpleBorder: '#E9D5FF',/* 연보라 테두리 */
-                            special: '#7C3A00',     /* 일품/특식 딥 브라운 */
-                            specialBg: '#FFF4EB',   /* 일품/특식 피치 크림 배경 */
-                            specialBorder: '#FCD5B5',/* 일품/특식 테두리 */
-                            light: '#F8F7FA',       /* 전체 배경 쿨 라이트그레이 */
+                            purple: '#522B78',
+                            purpleDark: '#3E1F5C',
+                            purpleLight: '#F3E8FF',
+                            purpleBorder: '#E9D5FF',
+                            special: '#7C3A00',
+                            specialBg: '#FFF4EB',
+                            specialBorder: '#FCD5B5',
+                            light: '#F8F7FA',
                         }
                     }
                 }
@@ -45,7 +46,6 @@
             color: #1A202C;
             -webkit-tap-highlight-color: transparent;
         }
-        /* 스크롤바 커스텀 */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -60,7 +60,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* 일품 뱃지 애니메이션 */
         @keyframes pulse-border {
             0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 0, 0.25); }
             50% { box-shadow: 0 0 0 6px rgba(124, 58, 0, 0); }
@@ -68,7 +67,6 @@
         .special-pulse {
             animation: pulse-border 2s infinite;
         }
-        /* 활성화된 메인 탭 강제 스타일 (보라 배경 + 선명한 흰 글씨) */
         .tab-active {
             background-color: #522B78 !important;
             color: #FFFFFF !important;
@@ -87,11 +85,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- 상단 헤더 (KG스틸 딥 퍼플 브랜드 아이덴티티) -->
+    <!-- 상단 헤더 -->
     <header class="bg-white text-gray-900 sticky top-0 z-30 shadow-sm border-b border-gray-200">
         <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                <!-- KG스틸 심볼 로고 스타일 -->
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-kg-purple text-white flex items-center justify-center shadow-sm flex-shrink-0">
                     <i data-lucide="utensils" class="w-4 h-4"></i>
                 </div>
@@ -113,7 +110,7 @@
             </div>
         </div>
 
-        <!-- 3단 메인 네비게이션 탭 (캡슐형 토글 스타일 반영) -->
+        <!-- 3단 메인 네비게이션 탭 -->
         <nav class="bg-white px-4 pb-3 pt-1">
             <div class="max-w-5xl mx-auto bg-gray-100 p-1 rounded-full flex gap-1">
                 <button onclick="switchTab('today')" id="tab-today" 
@@ -148,7 +145,6 @@
         
         <!-- 1. 금일 메뉴 섹션 -->
         <section id="view-today" class="space-y-6">
-            <!-- 날짜 및 요일 선택 바 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-3">
                     <div class="bg-kg-purpleLight text-kg-purple p-2.5 rounded-xl">
@@ -159,21 +155,13 @@
                     </div>
                 </div>
                 
-                <!-- 요일 빠른 이동 버튼 (월~일 7일) -->
-                <div class="flex space-x-1 bg-gray-100 p-1 rounded-full overflow-x-auto max-w-full" id="day-selector-pills">
-                    <!-- JS로 동적 생성 -->
-                </div>
+                <div class="flex space-x-1 bg-gray-100 p-1 rounded-full overflow-x-auto max-w-full" id="day-selector-pills"></div>
             </div>
 
-            <!-- 오늘의 일품 특식 하이라이트 배너 (일품DAY가 있는 날에만 노출) -->
             <div id="special-highlight-container"></div>
 
-            <!-- 조식(간편식) / 중식 / 석식 카드 그리드 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="today-meals-grid">
-                <!-- JS로 렌더링 -->
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="today-meals-grid"></div>
 
-            <!-- 하단 식당 안내 문구 -->
             <div class="bg-white/80 rounded-xl p-3.5 border border-gray-200/70 text-xs text-gray-500 flex flex-wrap gap-x-4 gap-y-1">
                 <span>※ 조식: 06:00~08:30 / 중식: 12:00~13:00 / 석식: 17:30~19:30</span>
                 <span>※ 냉연 간편식은 냉연식당으로 오셔서 직접 수령하셔야 합니다.</span>
@@ -198,13 +186,10 @@
                 </div>
             </div>
 
-            <!-- 주간 식단 리스트 -->
-            <div id="weekly-list-container" class="space-y-4">
-                <!-- JS로 렌더링 -->
-            </div>
+            <div id="weekly-list-container" class="space-y-4"></div>
         </section>
 
-        <!-- 3. 간편식 섹션 (조식 간편식 / 석식 간편식 선택1·선택2) -->
+        <!-- 3. 간편식 섹션 -->
         <section id="view-snack" class="hidden space-y-4">
             <div class="bg-gradient-to-r from-kg-purple to-kg-purpleDark rounded-2xl p-4 text-white shadow-sm">
                 <div class="flex items-start justify-between gap-2">
@@ -222,10 +207,7 @@
                 </div>
             </div>
 
-            <!-- 간편식 카드 그리드 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="snack-cards-container">
-                <!-- JS로 렌더링 -->
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="snack-cards-container"></div>
         </section>
 
     </main>
@@ -240,7 +222,6 @@
     <!-- 관리자 식단표 업로드 모달 -->
     <div id="upload-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <!-- 모달 헤더 -->
             <div class="bg-kg-purple text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
                     <i data-lucide="shield-check" class="w-5 h-5 text-purple-200"></i>
@@ -251,9 +232,8 @@
                 </button>
             </div>
 
-            <!-- 모달 바디 -->
             <div class="p-6 space-y-5">
-                <!-- 1단계: 관리자 비밀번호 인증 화면 -->
+                <!-- 1단계: 관리자 비밀번호 인증 -->
                 <div id="admin-auth-section" class="space-y-4">
                     <div class="bg-kg-purpleLight/70 border border-kg-purpleBorder rounded-xl p-4 flex items-start space-x-3">
                         <i data-lucide="lock" class="w-5 h-5 text-kg-purple flex-shrink-0 mt-0.5"></i>
@@ -281,7 +261,7 @@
                     </div>
                 </div>
 
-                <!-- 2단계: 인증 완료 후 노출되는 식단표 업로드 화면 -->
+                <!-- 2단계: 식단표 업로드 화면 -->
                 <div id="admin-upload-section" class="hidden space-y-5">
                     <div class="flex items-center justify-between bg-green-50 border border-green-200 text-green-800 px-3.5 py-2 rounded-xl text-xs font-semibold">
                         <span class="flex items-center gap-1.5">
@@ -295,7 +275,6 @@
                         매주 작성된 <strong>주간 식단표 사진</strong>을 업로드하면 AI가 메뉴(조식/중식/석식, 일품 특식, 간편식)를 자동으로 인식하여 사이트 전체에 반영합니다.
                     </p>
 
-                    <!-- 파일 드롭존 -->
                     <div id="drop-zone" onclick="document.getElementById('menu-image-input').click()"
                          class="border-2 border-dashed border-gray-300 hover:border-kg-purple bg-gray-50 hover:bg-kg-purpleLight/40 rounded-xl p-6 text-center cursor-pointer transition-colors">
                         <input type="file" id="menu-image-input" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
@@ -308,14 +287,12 @@
                             <p class="text-xs text-gray-400">JPG, PNG, WEBP 지원 (최대 10MB)</p>
                         </div>
 
-                        <!-- 이미지 미리보기 영역 -->
                         <div id="image-preview-container" class="hidden space-y-3">
                             <img id="image-preview" src="" alt="식단표 미리보기" class="max-h-48 mx-auto rounded-lg shadow-sm border border-gray-200 object-contain">
                             <p id="selected-filename" class="text-xs text-kg-purple font-medium truncate"></p>
                         </div>
                     </div>
 
-                    <!-- 로딩 상태 표시 -->
                     <div id="ai-analyzing-status" class="hidden bg-kg-purpleLight border border-kg-purpleBorder rounded-xl p-4 flex items-center space-x-3">
                         <div class="animate-spin rounded-full h-5 w-5 border-2 border-kg-purple border-t-transparent"></div>
                         <div class="text-xs text-kg-purple">
@@ -324,7 +301,6 @@
                         </div>
                     </div>
 
-                    <!-- 액션 버튼 -->
                     <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
                         <button onclick="applySampleNewWeekData()" 
                                 class="flex-1 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
@@ -342,9 +318,6 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. 실제 업로드된 이번 주 식단표 데이터 (12/07 ~ 12/13)
-        // ==========================================
         let weeklyPeriodText = "12/07 ~ 12/13";
         
         let weeklyMenuData = [
@@ -528,21 +501,104 @@
             }
         ];
 
-        // 앱 현재 상태
         let currentTab = 'today';
-        let todayDayIndex = 4;    // 실제 오늘 요일 인덱스 (월:0 ~ 일:6)
-        let selectedDayIndex = 4; // 화면에 선택된 요일 인덱스
-        let currentMealPhase = 'lunch'; // 'before_breakfast' | 'breakfast' | 'before_lunch' | 'lunch' | 'before_dinner' | 'dinner' | 'after'
+        let todayDayIndex = 4;
+        let selectedDayIndex = 4;
+        let currentMealPhase = 'lunch';
         let uploadedBase64Image = null;
         let uploadedMimeType = "image/jpeg";
-        let isAdminAuthenticated = false; // 관리자 인증 상태
+        let isAdminAuthenticated = false;
 
-        // 초기화 실행
+        // 홈 화면 추가용 고해상도 PNG 아이콘 및 Manifest 생성
+        function setupHomeScreenIconAndManifest() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                ctx.fillStyle = '#522B78';
+                ctx.fillRect(0, 0, 512, 512);
+
+                ctx.fillStyle = '#6D3EA0';
+                ctx.beginPath();
+                ctx.arc(256, 256, 178, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.lineWidth = 18;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const forkX = 204;
+                ctx.beginPath();
+                ctx.moveTo(forkX, 248);
+                ctx.lineTo(forkX, 342);
+                ctx.moveTo(forkX - 28, 170);
+                ctx.lineTo(forkX - 28, 224);
+                ctx.moveTo(forkX, 170);
+                ctx.lineTo(forkX, 224);
+                ctx.moveTo(forkX + 28, 170);
+                ctx.lineTo(forkX + 28, 224);
+                ctx.moveTo(forkX - 28, 224);
+                ctx.quadraticCurveTo(forkX - 28, 252, forkX, 252);
+                ctx.quadraticCurveTo(forkX + 28, 252, forkX + 28, 224);
+                ctx.stroke();
+
+                const knifeX = 312;
+                ctx.beginPath();
+                ctx.moveTo(knifeX, 268);
+                ctx.lineTo(knifeX, 342);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(knifeX, 170);
+                ctx.quadraticCurveTo(knifeX - 26, 202, knifeX - 22, 268);
+                ctx.lineTo(knifeX, 268);
+                ctx.closePath();
+                ctx.fill();
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                if (appleLink) appleLink.href = pngDataUrl;
+
+                const faviconLink = document.getElementById('favicon-link');
+                if (faviconLink) faviconLink.href = pngDataUrl;
+
+                const manifestObj = {
+                    name: 'KG스틸 식단',
+                    short_name: 'KG스틸 식단',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#F8F7FA',
+                    theme_color: '#522B78',
+                    icons: [
+                        {
+                            src: pngDataUrl,
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                // 기본 링크 유지
+            }
+        }
+
         window.onload = function() {
+            setupHomeScreenIconAndManifest();
             syncTodayIndexByClock();
             updateMealPhaseByClock();
             renderAll();
-            // 1분마다 현재 시간 자동 갱신
             setInterval(() => {
                 updateMealPhaseByClock();
                 renderTodayView();
@@ -550,7 +606,6 @@
             }, 60000);
         };
 
-        // 실제 오늘 날짜(월~일)를 찾아 인덱스로 매핑
         function syncTodayIndexByClock() {
             const now = new Date();
             const currentMonth = now.getMonth() + 1;
@@ -562,15 +617,12 @@
                 todayDayIndex = matchedIdx;
                 selectedDayIndex = matchedIdx;
             } else {
-                // 주간 식단표 날짜와 다를 경우 요일(월=0 ~ 일=6) 기준으로 매칭
-                const jsDay = now.getDay(); // 0(일) ~ 6(토)
+                const jsDay = now.getDay();
                 todayDayIndex = (jsDay === 0) ? 6 : jsDay - 1;
                 selectedDayIndex = todayDayIndex;
             }
         }
 
-        // 실제 현재 시간 기준 조식/중식/석식 상태 판별
-        // 조식: 06:00 ~ 08:30 | 중식: 12:00 ~ 13:00 | 석식: 17:30 ~ 19:30
         function updateMealPhaseByClock() {
             const timeDisplay = document.getElementById('current-time-display');
             const now = new Date();
@@ -579,12 +631,12 @@
             const totalMinutes = hour * 60 + min;
             const timeStr = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
 
-            const breakfastStart = 6 * 60;        // 06:00 (360)
-            const breakfastEnd   = 8 * 60 + 30;   // 08:30 (510)
-            const lunchStart     = 12 * 60;       // 12:00 (720)
-            const lunchEnd       = 13 * 60;       // 13:00 (780)
-            const dinnerStart    = 17 * 60 + 30;  // 17:30 (1050)
-            const dinnerEnd      = 19 * 60 + 30;  // 19:30 (1170)
+            const breakfastStart = 6 * 60;
+            const breakfastEnd   = 8 * 60 + 30;
+            const lunchStart     = 12 * 60;
+            const lunchEnd       = 13 * 60;
+            const dinnerStart    = 17 * 60 + 30;
+            const dinnerEnd      = 19 * 60 + 30;
 
             if (totalMinutes < breakfastStart) {
                 currentMealPhase = 'before_breakfast';
@@ -610,9 +662,6 @@
             }
         }
 
-        // ==========================================
-        // 3. 탭 전환 및 화면 렌더링
-        // ==========================================
         function switchTab(tabName) {
             currentTab = tabName;
             
@@ -650,12 +699,10 @@
             lucide.createIcons();
         }
 
-        // [화면 1] 금일 메뉴 렌더링
         function renderTodayView() {
             const data = weeklyMenuData[selectedDayIndex];
             document.getElementById('selected-date-title').textContent = `${data.date} (${data.day}요일) 식단`;
 
-            // 요일 선택 알약 버튼 렌더링 (월~일) - 지나간 날은 일품DAY 동그라미 숨김
             const pillContainer = document.getElementById('day-selector-pills');
             pillContainer.innerHTML = weeklyMenuData.map((d, idx) => {
                 const isSelected = idx === selectedDayIndex;
@@ -676,7 +723,6 @@
                 `;
             }).join('');
 
-            // 일품 특식 하이라이트 배너 체크
             const specialContainer = document.getElementById('special-highlight-container');
             const specialMeal = data.lunch.isSpecial ? { type: '중식', ...data.lunch } : 
                                 (data.dinner.isSpecial ? { type: '석식', ...data.dinner } : null);
@@ -727,7 +773,6 @@
                 specialContainer.innerHTML = '';
             }
 
-            // 조식 / 중식 / 석식 상태 판별 (지나간 식사는 연한 회색 처리)
             const getMealStatus = (mealType) => {
                 if (selectedDayIndex < todayDayIndex) return 'passed';
                 if (selectedDayIndex > todayDayIndex) return 'upcoming';
@@ -735,16 +780,16 @@
                 if (mealType === 'breakfast') {
                     if (currentMealPhase === 'before_breakfast') return 'upcoming';
                     if (currentMealPhase === 'breakfast') return 'active';
-                    return 'passed'; // 08:30 이후엔 조식 종료
+                    return 'passed';
                 }
                 if (mealType === 'lunch') {
                     if (['before_breakfast', 'breakfast', 'before_lunch'].includes(currentMealPhase)) return 'upcoming';
                     if (currentMealPhase === 'lunch') return 'active';
-                    return 'passed'; // 13:00 이후엔 중식 종료
+                    return 'passed';
                 }
                 if (mealType === 'dinner') {
                     if (currentMealPhase === 'dinner') return 'active';
-                    if (currentMealPhase === 'after') return 'passed'; // 19:30 이후엔 석식 종료
+                    if (currentMealPhase === 'after') return 'passed';
                     return 'upcoming';
                 }
                 return 'upcoming';
@@ -756,7 +801,6 @@
                 { key: 'dinner', title: '석식 (저녁)', icon: 'moon', data: data.dinner }
             ];
 
-            // 오늘 날짜일 때 이미 지나간 식사는 뒤쪽으로 배치하고, 진행 중/예정 식사(오후 1시 이후 석식 등)를 앞으로 배치
             const sortedMeals = meals
                 .map((meal, originalIdx) => ({
                     ...meal,
@@ -841,18 +885,16 @@
             }).join('');
         }
 
-        // [화면 2] 주간 메뉴 렌더링 (지나간 날짜는 회색 흐림 처리)
         function renderWeeklyView() {
             document.getElementById('weekly-period-badge').textContent = weeklyPeriodText;
             const container = document.getElementById('weekly-list-container');
             container.innerHTML = weeklyMenuData.map((dayData, idx) => {
                 const isSelected = idx === selectedDayIndex;
-                const isPastDay = idx < todayDayIndex;   // 오늘 이전의 지나간 날짜
-                const isTodayDay = idx === todayDayIndex; // 오늘 날짜
+                const isPastDay = idx < todayDayIndex;
+                const isTodayDay = idx === todayDayIndex;
                 const hasSpecial = dayData.lunch.isSpecial || dayData.dinner.isSpecial;
                 const isWeekend = (dayData.day === '토' || dayData.day === '일');
 
-                // 지나간 날짜는 연한 회색 및 흐림(opacity-45 grayscale) 적용
                 const cardWrapperClass = isPastDay
                     ? 'cursor-pointer bg-gray-100/80 rounded-2xl border border-gray-200/70 opacity-45 grayscale hover:opacity-75 transition-all overflow-hidden'
                     : `cursor-pointer bg-white rounded-2xl border ${isSelected ? 'border-kg-purple ring-2 ring-kg-purple/10' : 'border-gray-200 hover:border-kg-purple'} shadow-sm overflow-hidden transition-all`;
@@ -865,7 +907,6 @@
 
                 return `
                     <div onclick="selectDay(${idx}); switchTab('today');" class="${cardWrapperClass}">
-                        <!-- 요일 헤더 -->
                         <div class="${headerClass}" style="${headerStyle}">
                             <div class="flex items-center space-x-2">
                                 <span class="font-bold text-base ${!isPastDay && !isSelected && isWeekend ? 'text-kg-special' : ''}">${dayData.date} (${dayData.day}요일)</span>
@@ -879,9 +920,7 @@
                             ` : ''}
                         </div>
 
-                        <!-- 조식간편식 / 중식 / 석식 3열 그리드 -->
                         <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${isPastDay ? 'divide-gray-200' : 'divide-gray-100'}">
-                            <!-- 조식 간편식 -->
                             <div class="p-4">
                                 <div class="text-xs font-bold text-gray-400 mb-1.5 flex items-center justify-between">
                                     <span>조식 간편식</span>
@@ -890,7 +929,6 @@
                                 <p class="text-sm ${isPastDay ? 'text-gray-500' : 'text-gray-700'} leading-relaxed">${dayData.breakfast.items.join(', ')}</p>
                             </div>
 
-                            <!-- 중식 -->
                             <div class="p-4 ${!isPastDay && dayData.lunch.isSpecial ? 'bg-kg-specialBg/60' : ''}">
                                 <div class="text-xs font-bold mb-1.5 flex items-center justify-between">
                                     <span class="${isPastDay ? 'text-gray-400' : (dayData.lunch.isSpecial ? 'text-kg-special' : 'text-kg-purple')}">중식 (12:00~13:00)</span>
@@ -907,7 +945,6 @@
                                 <p class="text-sm ${isPastDay ? 'text-gray-500' : 'text-gray-800 font-medium'} leading-relaxed">${dayData.lunch.items.join(', ')}</p>
                             </div>
 
-                            <!-- 석식 -->
                             <div class="p-4 ${!isPastDay && dayData.dinner.isSpecial ? 'bg-kg-specialBg/60' : ''}">
                                 <div class="text-xs font-bold mb-1.5 flex items-center justify-between">
                                     <span class="${isPastDay ? 'text-gray-400' : (dayData.dinner.isSpecial ? 'text-kg-special' : 'text-gray-600')}">석식 (17:30~19:30)</span>
@@ -929,7 +966,6 @@
             }).join('');
         }
 
-        // [화면 3] 간편식 렌더링 (조식 간편식 / 석식 간편식 선택1·선택2)
         function renderSnackView() {
             const data = weeklyMenuData[selectedDayIndex];
             document.getElementById('snack-header-title').textContent = `간편식 메뉴 (${data.date} ${data.day}요일)`;
@@ -943,7 +979,6 @@
 
             const container = document.getElementById('snack-cards-container');
             container.innerHTML = `
-                <!-- 조식 간편식 -->
                 <div class="rounded-2xl p-6 border transition-all ${isBreakfastPassed ? 'bg-gray-100 border-gray-200 opacity-50 grayscale' : 'bg-white border-gray-200 shadow-sm'}">
                     <div class="flex items-center justify-between mb-4">
                         <span class="px-3 py-1 rounded-full text-xs font-bold ${isBreakfastPassed ? 'bg-gray-200 text-gray-500' : 'bg-kg-purpleLight text-kg-purple'}">
@@ -963,7 +998,6 @@
                     </div>
                 </div>
 
-                <!-- 석식 간편식 (선택 1 / 선택 2) -->
                 <div class="rounded-2xl p-6 border transition-all ${isDinnerPassed ? 'bg-gray-100 border-gray-200 opacity-50 grayscale' : 'bg-white border-gray-200 shadow-sm'}">
                     <div class="flex items-center justify-between mb-4">
                         <span style="${!isDinnerPassed ? 'background-color: #522B78; color: #FFFFFF;' : ''}" class="px-3 py-1 rounded-full text-xs font-bold ${isDinnerPassed ? 'bg-gray-200 text-gray-500' : ''}">
@@ -973,7 +1007,6 @@
                     </div>
 
                     <div class="space-y-4">
-                        <!-- 선택 1 -->
                         <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200/80">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs font-extrabold text-kg-purple bg-kg-purpleLight px-2.5 py-0.5 rounded-full">선택 1</span>
@@ -988,7 +1021,6 @@
                             </div>
                         </div>
 
-                        <!-- 선택 2 (주중만 운영) -->
                         ${hasOption2 ? `
                             <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200/80">
                                 <div class="flex items-center justify-between mb-2">
@@ -1014,15 +1046,10 @@
             lucide.createIcons();
         }
 
-        // ==========================================
-        // 4. 관리자 주간 식단표 업로드 및 AI OCR 연동
-        // ==========================================
         const ADMIN_PASSWORD = "0000";
 
         function openUploadModal() {
             document.getElementById('upload-modal').classList.remove('hidden');
-            
-            // 모달을 열 때마다 보안 인증 상태 초기화 (매번 비밀번호 확인)
             isAdminAuthenticated = false;
             document.getElementById('admin-auth-section').classList.remove('hidden');
             document.getElementById('admin-upload-section').classList.add('hidden');
@@ -1078,7 +1105,6 @@
             reader.readAsDataURL(file);
         }
 
-        // 지수 백오프를 포함한 Gemini API 호출 헬퍼
         async function fetchGeminiWithRetry(url, payload, retries = 3) {
             for (let i = 0; i < retries; i++) {
                 try {
@@ -1096,7 +1122,6 @@
             throw new Error('AI 분석 요청에 실패했습니다.');
         }
 
-        // 업로드된 식단표 이미지를 Gemini API로 분석하여 JSON 데이터로 변환 및 반영
         async function processUploadedImage() {
             if (!isAdminAuthenticated) {
                 showToast('관리자 인증이 필요합니다.');
@@ -1110,7 +1135,7 @@
             submitBtn.disabled = true;
 
             try {
-                const apiKey = ""; // 런타임 환경에서 자동 주입
+                const apiKey = "";
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
                 const prompt = `이 이미지는 현대그린푸드 KG스틸 구내식당 주간 식단표입니다. 월요일(Mon)부터 일요일(Sun)까지 7일치의 조식간편식, 중식, 석식, 석식간편식(선택1, 선택2) 메뉴를 모두 정확히 추출하세요. '일품DAY' 또는 '한그릇DAY' 표시가 있는 식사는 isSpecial을 true로 설정하고 specialName에 '일품DAY - 메인메뉴명' 형태로 넣으세요. 주말(토/일) 석식간편식에 두 번째 선택이 없으면 dinnerOption2는 빈 배열([])로 반환하세요.`;
@@ -1214,7 +1239,6 @@
             }
         }
 
-        // 차주 식단표 업로드 시뮬레이션 데이터 적용 (월~일 7일 구조)
         function applySampleNewWeekData() {
             if (!isAdminAuthenticated) {
                 showToast('관리자 인증이 필요합니다.');
@@ -1321,13 +1345,12 @@
             ];
 
             todayDayIndex = 0;
-            selectedDayIndex = 1; // 화요일(일품DAY)로 이동
+            selectedDayIndex = 1;
             renderAll();
             closeUploadModal();
             showToast('12/21 ~ 12/27 차주 식단표가 업로드되어 반영되었습니다!');
         }
 
-        // 토스트 알림 함수
         function showToast(msg) {
             const toast = document.getElementById('toast-box');
             document.getElementById('toast-message').textContent = msg;
