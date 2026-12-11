@@ -751,9 +751,30 @@
                 { key: 'dinner', title: '석식 (저녁)', icon: 'moon', data: data.dinner }
             ];
 
+            // 오늘 날짜일 때 이미 지나간 식사는 뒤쪽으로 배치하고, 진행 중/예정 식사(오후 1시 이후 석식 등)를 앞으로 배치
+            const sortedMeals = meals
+                .map((meal, originalIdx) => ({
+                    ...meal,
+                    originalIdx,
+                    status: getMealStatus(meal.key)
+                }))
+                .sort((a, b) => {
+                    if (selectedDayIndex !== todayDayIndex) {
+                        return a.originalIdx - b.originalIdx;
+                    }
+                    const rank = (m) => {
+                        if (m.status === 'passed') return 3;
+                        if (m.status === 'active') return 0;
+                        if (m.key === 'dinner' && currentMealPhase === 'before_dinner') return 1;
+                        return 2;
+                    };
+                    const diff = rank(a) - rank(b);
+                    return diff !== 0 ? diff : a.originalIdx - b.originalIdx;
+                });
+
             const gridContainer = document.getElementById('today-meals-grid');
-            gridContainer.innerHTML = meals.map(meal => {
-                const status = getMealStatus(meal.key);
+            gridContainer.innerHTML = sortedMeals.map(meal => {
+                const status = meal.status;
                 const isPassed = status === 'passed';
                 const isActive = status === 'active';
                 const isSpecial = meal.data.isSpecial;
