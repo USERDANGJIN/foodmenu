@@ -301,19 +301,36 @@
                         </div>
                     </div>
                     <!-- API Key 관리 영역 (코드에 하드코딩하지 않고 관리자 브라우저에 안전하게 저장) -->
-                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <label for="gemini-api-key-input" class="text-[11px] font-bold text-gray-700 flex items-center gap-1">
-                                <i data-lucide="key-round" class="w-3.5 h-3.5 text-kg-purple"></i>
-                                <span>Gemini API Key 입력 (필수)</span>
-                            </label>
-                            <button type="button" onclick="saveCustomApiKey()" class="text-[11px] font-bold text-kg-purple hover:underline">
-                                키 브라우저에 저장
-                            </button>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2.5">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label for="gemini-api-key-input" class="text-[11px] font-bold text-gray-700 flex items-center gap-1">
+                                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-kg-purple"></i>
+                                    <span>1. Gemini API Key (필수)</span>
+                                </label>
+                                <button type="button" onclick="saveAdminSettings()" class="text-[11px] font-bold text-kg-purple hover:underline">
+                                    설정 전체 저장
+                                </button>
+                            </div>
+                            <input type="password" id="gemini-api-key-input" placeholder="Google AI Studio API Key 입력"
+                                   class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:border-kg-purple">
                         </div>
-                        <input type="password" id="gemini-api-key-input" placeholder="발급받은 Google AI Studio API Key를 입력하세요"
-                               class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:border-kg-purple">
-                        <p class="text-[10px] text-gray-400">※ 보안을 위해 코드에는 키가 포함되지 않으며, 현재 기기 브라우저에만 저장됩니다.</p>
+
+                        <div class="pt-2 border-t border-gray-200 space-y-1.5">
+                            <label class="text-[11px] font-bold text-gray-700 flex items-center gap-1">
+                                <i data-lucide="github" class="w-3.5 h-3.5 text-gray-800"></i>
+                                <span>2. 전 직원 공유용 GitHub 저장소 설정 (권장)</span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" id="github-owner-input" placeholder="GitHub 아이디 (예: userdangjin)"
+                                       class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:border-kg-purple">
+                                <input type="text" id="github-repo-input" placeholder="저장소 이름 (예: userdangjin.github.io)"
+                                       class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:border-kg-purple">
+                            </div>
+                            <input type="password" id="github-token-input" placeholder="GitHub Personal Access Token (ghp_... 또는 github_pat_...)"
+                                   class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-700 focus:outline-none focus:border-kg-purple">
+                            <p class="text-[10px] text-gray-500 leading-snug">※ 입력 후 저장하면 식단표 업로드 시 저장소의 <strong>menu.json</strong>이 자동 갱신되어 모든 접속자에게 똑같이 보입니다.</p>
+                        </div>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -324,7 +341,7 @@
                         <button id="btn-submit-upload" onclick="processUploadedImage()" disabled
                                 class="flex-1 py-2.5 px-4 bg-kg-purple disabled:bg-gray-300 hover:bg-kg-purpleDark text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            <span>AI 분석 후 식단 데이터 반영하기</span>
+                            <span>AI 분석 후 전체 사이트 반영하기</span>
                         </button>
                     </div>
                 </div>
@@ -337,6 +354,10 @@
         const STORAGE_MENU_KEY = "kg_steel_weekly_menu_v2";
         const STORAGE_PERIOD_KEY = "kg_steel_weekly_period_v2";
         const STORAGE_API_KEY = "kg_steel_gemini_api_key";
+        const STORAGE_GH_OWNER = "kg_steel_gh_owner";
+        const STORAGE_GH_REPO = "kg_steel_gh_repo";
+        const STORAGE_GH_TOKEN = "kg_steel_gh_token";
+        const SHARED_MENU_FILENAME = "menu.json";
 
         let weeklyPeriodText = "12/07 ~ 12/13";
         
@@ -439,12 +460,16 @@
         const ADMIN_PASSWORD = "0000";
         let isAdminAuthenticated = false;
 
-        window.onload = function() {
+        window.onload = async function() {
             loadSavedMenuData();
             setupHomeScreenIconAndManifest();
             syncTodayIndexByClock();
             updateMealPhaseByClock();
             renderAll();
+
+            // 공용 GitHub 저장소의 menu.json에서 전 직원 공유 최신 식단표 불러오기
+            await fetchSharedMenuFromGitHub();
+
             setInterval(() => {
                 updateMealPhaseByClock();
                 renderTodayView();
@@ -452,81 +477,25 @@
             }, 60000);
         };
 
-        function setupHomeScreenIconAndManifest() {
+        async function fetchSharedMenuFromGitHub() {
             try {
-                const canvas = document.createElement('canvas');
-                canvas.width = 512;
-                canvas.height = 512;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
-
-                ctx.fillStyle = '#522B78';
-                ctx.fillRect(0, 0, 512, 512);
-
-                ctx.beginPath();
-                ctx.arc(256, 256, 178, 0, Math.PI * 2);
-                ctx.fillStyle = '#6D3EA0';
-                ctx.fill();
-
-                ctx.fillStyle = '#FFFFFF';
-                const forkX = 198;
-                const tineW = 14;
-                const tineGap = 14;
-                const tineTop = 142;
-                const tineBottom = 228;
-
-                for (let i = 0; i < 3; i++) {
-                    const tx = forkX - (tineW + tineGap) + i * (tineW + tineGap) - tineW / 2;
-                    roundRect(ctx, tx, tineTop, tineW, tineBottom - tineTop + 12, 7);
-                    ctx.fill();
+                // 같은 저장소에 있는 menu.json을 캐시 없이 최신으로 조회
+                const response = await fetch(`./${SHARED_MENU_FILENAME}?t=${Date.now()}`, {
+                    cache: 'no-store'
+                });
+                if (!response.ok) return;
+                const sharedData = await response.json();
+                if (sharedData && Array.isArray(sharedData.menu) && sharedData.menu.length > 0) {
+                    weeklyMenuData = sharedData.menu;
+                    if (sharedData.period) {
+                        weeklyPeriodText = sharedData.period;
+                    }
+                    saveMenuDataToStorage();
+                    syncTodayIndexByClock();
+                    renderAll();
                 }
-
-                ctx.beginPath();
-                ctx.arc(forkX, 226, 35, 0, Math.PI, false);
-                ctx.lineTo(forkX - 35, 220);
-                ctx.lineTo(forkX + 35, 220);
-                ctx.closePath();
-                ctx.fill();
-
-                roundRect(ctx, forkX - 9, 254, 18, 116, 9);
-                ctx.fill();
-
-                const knifeX = 310;
-                ctx.beginPath();
-                ctx.moveTo(knifeX + 12, 142);
-                ctx.quadraticCurveTo(knifeX - 24, 148, knifeX - 24, 215);
-                ctx.lineTo(knifeX - 24, 252);
-                ctx.quadraticCurveTo(knifeX - 24, 266, knifeX - 6, 266);
-                ctx.lineTo(knifeX - 6, 361);
-                ctx.arc(knifeX + 3, 361, 9, Math.PI, 0, true);
-                ctx.lineTo(knifeX + 12, 142);
-                ctx.closePath();
-                ctx.fill();
-
-                const pngDataUrl = canvas.toDataURL('image/png');
-                const appleIcon = document.getElementById('apple-touch-icon-link');
-                const favIcon = document.getElementById('favicon-link');
-                if (appleIcon) appleIcon.href = pngDataUrl;
-                if (favIcon) favIcon.href = pngDataUrl;
-
-                const manifestObj = {
-                    name: "KG스틸 식단",
-                    short_name: "KG스틸 식단",
-                    start_url: ".",
-                    display: "standalone",
-                    background_color: "#F8F7FA",
-                    theme_color: "#522B78",
-                    icons: [
-                        { src: pngDataUrl, sizes: "192x192", type: "image/png" },
-                        { src: pngDataUrl, sizes: "512x512", type: "image/png" }
-                    ]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                const manifestLink = document.getElementById('pwa-manifest-link');
-                if (manifestLink) manifestLink.href = manifestUrl;
             } catch (e) {
-                // SVG 아이콘 유지
+                // menu.json이 아직 생성되지 않은 초기 상태에서는 기본/로컬 데이터 유지
             }
         }
 
@@ -583,20 +552,183 @@
             return DEFAULT_GEMINI_API_KEY;
         }
 
-        function saveCustomApiKey() {
-            const input = document.getElementById('gemini-api-key-input');
-            if (!input) return;
-            const val = input.value.trim();
+        function getGitHubConfig() {
             try {
-                if (val) {
-                    localStorage.setItem(STORAGE_API_KEY, val);
-                    showToast('Gemini API Key가 현재 기기에 안전하게 저장되었습니다.');
-                } else {
-                    localStorage.removeItem(STORAGE_API_KEY);
-                    showToast('저장된 API Key가 삭제되었습니다.');
+                const host = window.location.hostname || '';
+                let defaultOwner = '';
+                let defaultRepo = '';
+                if (host.endsWith('.github.io')) {
+                    defaultOwner = host.replace('.github.io', '');
+                    const pathParts = window.location.pathname.split('/').filter(Boolean);
+                    defaultRepo = pathParts.length > 0 ? pathParts[0] : `${defaultOwner}.github.io`;
                 }
+                return {
+                    owner: (localStorage.getItem(STORAGE_GH_OWNER) || defaultOwner).trim(),
+                    repo: (localStorage.getItem(STORAGE_GH_REPO) || defaultRepo).trim(),
+                    token: (localStorage.getItem(STORAGE_GH_TOKEN) || '').trim()
+                };
             } catch (e) {
-                showToast('키 저장에 실패했습니다.');
+                return { owner: '', repo: '', token: '' };
+            }
+        }
+
+        function saveAdminSettings() {
+            const apiKeyVal = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+            const ownerVal = (document.getElementById('github-owner-input')?.value || '').trim();
+            const repoVal = (document.getElementById('github-repo-input')?.value || '').trim();
+            const tokenVal = (document.getElementById('github-token-input')?.value || '').trim();
+
+            try {
+                if (apiKeyVal) localStorage.setItem(STORAGE_API_KEY, apiKeyVal);
+                else localStorage.removeItem(STORAGE_API_KEY);
+
+                if (ownerVal) localStorage.setItem(STORAGE_GH_OWNER, ownerVal);
+                if (repoVal) localStorage.setItem(STORAGE_GH_REPO, repoVal);
+                if (tokenVal) localStorage.setItem(STORAGE_GH_TOKEN, tokenVal);
+                else localStorage.removeItem(STORAGE_GH_TOKEN);
+
+                showToast('API Key 및 GitHub 공유 설정이 저장되었습니다.');
+            } catch (e) {
+                showToast('설정 저장에 실패했습니다.');
+            }
+        }
+
+        async function pushMenuToGitHub(menuArray, periodStr) {
+            const cfg = getGitHubConfig();
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                return { synced: false, reason: 'no_config' };
+            }
+
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${SHARED_MENU_FILENAME}`;
+            const headers = {
+                'Authorization': `Bearer ${cfg.token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            let existingSha = null;
+            try {
+                const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+                if (getRes.ok) {
+                    const fileInfo = await getRes.json();
+                    existingSha = fileInfo.sha;
+                }
+            } catch (e) {}
+
+            const payloadObj = {
+                updatedAt: new Date().toISOString(),
+                period: periodStr,
+                menu: menuArray
+            };
+            const jsonText = JSON.stringify(payloadObj, null, 2);
+            // 한글 깨짐 방지를 위한 UTF-8 -> Base64 인코딩
+            const utf8Bytes = new TextEncoder().encode(jsonText);
+            let binaryStr = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binaryStr += String.fromCharCode(utf8Bytes[i]);
+            }
+            const base64Content = btoa(binaryStr);
+
+            const body = {
+                message: `식단표 업데이트 (${periodStr})`,
+                content: base64Content
+            };
+            if (existingSha) {
+                body.sha = existingSha;
+            }
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(body)
+            });
+
+            if (!putRes.ok) {
+                const errText = await putRes.text();
+                throw new Error(`GitHub 업로드 오류 (${putRes.status}): ${errText}`);
+            }
+
+            return { synced: true };
+        }
+
+        function setupHomeScreenIconAndManifest() {
+            try {
+                const size = 512;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                ctx.fillStyle = '#522B78';
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.fillStyle = '#6D3EA0';
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, 195, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.lineWidth = 22;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const forkX = 202;
+                ctx.beginPath();
+                ctx.moveTo(forkX - 30, 145);
+                ctx.lineTo(forkX - 30, 215);
+                ctx.moveTo(forkX, 145);
+                ctx.lineTo(forkX, 215);
+                ctx.moveTo(forkX + 30, 145);
+                ctx.lineTo(forkX + 30, 215);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(forkX, 215, 30, 0, Math.PI, false);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(forkX, 245);
+                ctx.lineTo(forkX, 365);
+                ctx.stroke();
+
+                const knifeX = 315;
+                ctx.beginPath();
+                ctx.moveTo(knifeX, 145);
+                ctx.lineTo(knifeX, 365);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(knifeX, 145);
+                ctx.quadraticCurveTo(knifeX - 46, 175, knifeX - 42, 260);
+                ctx.lineTo(knifeX, 260);
+                ctx.closePath();
+                ctx.fill();
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('apple-touch-icon-link');
+                const favIcon = document.getElementById('favicon-link');
+                if (appleIcon) appleIcon.href = pngDataUrl;
+                if (favIcon) favIcon.href = pngDataUrl;
+
+                const manifestObj = {
+                    name: 'KG스틸 식단',
+                    short_name: 'KG스틸 식단',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#522B78',
+                    theme_color: '#522B78',
+                    icons: [
+                        { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                // 아이콘 동적 생성 미지원 환경 무시
             }
         }
 
@@ -1197,9 +1329,16 @@
                 document.getElementById('admin-upload-section').classList.remove('hidden');
 
                 const keyInput = document.getElementById('gemini-api-key-input');
-                if (keyInput) {
-                    keyInput.value = getActiveApiKey();
-                }
+                if (keyInput) keyInput.value = getActiveApiKey();
+
+                const ghCfg = getGitHubConfig();
+                const ownerInput = document.getElementById('github-owner-input');
+                const repoInput = document.getElementById('github-repo-input');
+                const tokenInput = document.getElementById('github-token-input');
+                if (ownerInput) ownerInput.value = ghCfg.owner;
+                if (repoInput) repoInput.value = ghCfg.repo;
+                if (tokenInput) tokenInput.value = ghCfg.token;
+
                 lucide.createIcons();
             } else {
                 isAdminAuthenticated = false;
@@ -1291,10 +1430,8 @@
                 return;
             }
 
-            // 입력된 키가 있으면 다음번에도 편하게 쓰도록 자동 저장
-            try {
-                localStorage.setItem(STORAGE_API_KEY, apiKey);
-            } catch (e) {}
+            // 입력된 설정값 자동 저장
+            saveAdminSettings();
 
             const statusBox = document.getElementById('ai-analyzing-status');
             const submitBtn = document.getElementById('btn-submit-upload');
@@ -1428,8 +1565,20 @@
                         saveMenuDataToStorage();
                         syncTodayIndexByClock();
                         renderAll();
-                        closeUploadModal();
-                        showToast(`식단표(${weeklyPeriodText}) 분석이 완료되어 반영되었습니다!`);
+
+                        // GitHub 저장소에 menu.json 자동 푸시 (전 직원 공유)
+                        try {
+                            const ghResult = await pushMenuToGitHub(weeklyMenuData, weeklyPeriodText);
+                            closeUploadModal();
+                            if (ghResult.synced) {
+                                showToast(`식단표(${weeklyPeriodText})가 GitHub에 반영되었습니다! (약 30초 후 전 직원 화면에 적용)`);
+                            } else {
+                                showToast(`내 기기에 반영 완료! (전 직원 공유를 위해 GitHub 토큰을 입력해주세요)`);
+                            }
+                        } catch (ghErr) {
+                            closeUploadModal();
+                            showToast(`내 기기 반영 완료! 단, GitHub 공유 실패: 토큰 권한을 확인해주세요.`);
+                        }
                         return;
                     }
                 }
