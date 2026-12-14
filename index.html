@@ -220,9 +220,9 @@
     </button>
 
     <!-- 관리자 식단표 업로드 모달 -->
-    <div id="upload-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <div class="bg-kg-purple text-white px-6 py-4 flex items-center justify-between">
+    <div id="upload-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div class="bg-kg-purple text-white px-6 py-4 flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-2">
                     <i data-lucide="shield-check" class="w-5 h-5 text-purple-200"></i>
                     <h3 class="font-bold text-base">관리자 주간 식단표 등록</h3>
@@ -232,7 +232,7 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-5">
+            <div class="p-6 space-y-5 overflow-y-auto">
                 <!-- 1단계: 관리자 비밀번호 인증 -->
                 <div id="admin-auth-section" class="space-y-4">
                     <div class="bg-kg-purpleLight/70 border border-kg-purpleBorder rounded-xl p-4 flex items-start space-x-3">
