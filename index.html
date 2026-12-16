@@ -929,51 +929,8 @@
 
             const specialContainer = document.getElementById('special-highlight-container');
             if (specialContainer) {
-                let specialMeals = [];
-                if (data.lunch && data.lunch.isSpecial) specialMeals.push({ type: '중식', ...data.lunch });
-                if (data.dinner && data.dinner.isSpecial) specialMeals.push({ type: '석식', ...data.dinner });
-
-                if (specialMeals.length > 0 && !isPastDay) {
-                    specialContainer.innerHTML = specialMeals.map(sm => `
-                        <div class="bg-gradient-to-br from-kg-specialBg via-amber-50/70 to-orange-50/50 border-2 border-kg-specialBorder rounded-2xl p-4 sm:p-5 shadow-sm special-pulse mb-4">
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-9 h-9 rounded-full bg-kg-special text-white flex items-center justify-center flex-shrink-0">
-                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                    </div>
-                                    <div>
-                                        <span class="text-[11px] font-bold text-kg-special block">오늘의 특식 안내 (${sm.type})</span>
-                                        <h3 class="text-sm sm:text-base font-extrabold text-gray-900">일품DAY 셰프 특식이 있어요</h3>
-                                    </div>
-                                </div>
-                                <span class="bg-kg-special text-white text-xs font-extrabold px-3 py-1 rounded-full tracking-wide shadow-sm flex-shrink-0">
-                                    일품 DAY
-                                </span>
-                            </div>
-                            <div class="flex flex-col sm:flex-row gap-4 items-center">
-                                ${sm.specialImage ? `
-                                <div class="w-full sm:w-48 h-36 rounded-xl overflow-hidden shadow-sm border border-kg-specialBorder flex-shrink-0 relative bg-amber-100">
-                                    <img src="${sm.specialImage}" alt="${sm.specialName}" 
-                                         onerror="this.src='https://placehold.co/400x300/7C3A00/FFFFFF?text=Special+Menu'"
-                                         class="w-full h-full object-cover">
-                                    <span class="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-md backdrop-blur-sm">조리 예시 이미지</span>
-                                </div>` : ''}
-                                <div class="flex-1 space-y-2.5 w-full">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="bg-kg-special text-white text-xs font-bold px-2.5 py-0.5 rounded-full">★ 일품DAY 특선</span>
-                                        <span class="text-xs text-kg-special font-semibold">${sm.time}</span>
-                                    </div>
-                                    <h4 class="text-lg sm:text-xl font-extrabold text-gray-900">${sm.specialName || sm.items[0]}</h4>
-                                    <div class="flex flex-wrap gap-1.5 pt-1">
-                                        ${sm.items.map(menu => `<span class="bg-white/95 border border-kg-specialBorder text-gray-800 text-xs font-semibold px-2.5 py-1 rounded-full shadow-2xs">${menu}</span>`).join('')}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('');
-                } else {
-                    specialContainer.innerHTML = '';
-                }
+                // 조리 예시 이미지 및 상단 특식 안내 배너 제거 (혼선 방지, 개별 식사 카드 내 ★ 일품DAY 배지는 유지)
+                specialContainer.innerHTML = '';
             }
 
             const mealsGrid = document.getElementById('today-meals-grid');
@@ -1383,7 +1340,7 @@
             reader.readAsDataURL(file);
         }
 
-        async function fetchGeminiWithRetry(apiUrl, payload, retries = 3) {
+        async function fetchGeminiWithRetry(apiUrl, payload, retries = 2) {
             let lastErrorText = '';
             for (let i = 0; i < retries; i++) {
                 try {
@@ -1395,11 +1352,19 @@
                     if (response.ok) {
                         return await response.json();
                     }
-                    lastErrorText = await response.text();
+                    const errJson = await response.json().catch(() => null);
+                    lastErrorText = errJson?.error?.message || `HTTP ${response.status}`;
+                    // API 키 오류나 권한 오류는 재시도하지 않고 즉시 사유 반환
+                    if (response.status === 400 || response.status === 403) {
+                        throw new Error(lastErrorText);
+                    }
                 } catch (err) {
                     lastErrorText = err.message;
+                    if (lastErrorText.includes('API key') || lastErrorText.includes('API_KEY')) {
+                        throw err;
+                    }
                 }
-                await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                await new Promise(r => setTimeout(r, 1000));
             }
             throw new Error(lastErrorText || 'AI 분석 요청에 실패했습니다.');
         }
@@ -1439,8 +1404,6 @@
             submitBtn.disabled = true;
 
             try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-
                 const prompt = `이 이미지는 현대그린푸드 KG스틸 구내식당 주간 식단표(Weekly menu)입니다.
 표의 왼쪽에서 오른쪽으로 총 7일치(월, 화, 수, 목, 금, 토, 일) 열의 데이터를 하나도 빠짐없이 정확하게 읽어서 JSON 배열로 반환하세요.
 
@@ -1517,7 +1480,24 @@
                     }
                 };
 
-                const result = await fetchGeminiWithRetry(apiUrl, payload);
+                // 안정적인 공식 모델 순차 시도 (gemini-2.5-flash -> gemini-2.0-flash)
+                let result = null;
+                const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                let lastModelError = null;
+                for (const modelName of models) {
+                    try {
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        result = await fetchGeminiWithRetry(apiUrl, payload);
+                        if (result) break;
+                    } catch (e) {
+                        lastModelError = e;
+                        if (e.message && (e.message.includes('API key') || e.message.includes('API_KEY'))) {
+                            throw e;
+                        }
+                    }
+                }
+                if (!result) throw lastModelError || new Error('AI 모델 호출 실패');
+
                 const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
                 
                 if (textResponse) {
@@ -1584,7 +1564,12 @@
                 }
                 throw new Error('데이터 파싱 실패');
             } catch (error) {
-                showToast('식단표 분석에 실패했습니다. API 키 또는 선명한 이미지를 확인해주세요.');
+                const rawMsg = error?.message || '';
+                if (rawMsg.includes('API key') || rawMsg.includes('API_KEY') || rawMsg.includes('expired') || rawMsg.includes('invalid')) {
+                    showToast('분석 실패: Gemini API 키가 만료되었거나 올바르지 않습니다. 새 키를 발급받아 입력해주세요.');
+                } else {
+                    showToast(`분석 실패: ${rawMsg.slice(0, 70) || 'API 키 또는 이미지를 확인해주세요.'}`);
+                }
             } finally {
                 statusBox.classList.add('hidden');
                 submitBtn.disabled = false;
