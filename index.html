@@ -1480,9 +1480,9 @@
                     }
                 };
 
-                // 안정적인 공식 모델 순차 시도 (gemini-2.5-flash -> gemini-2.0-flash)
+                // 안정적인 최신 공식 모델 순차 시도 (종료된 gemini-2.0-flash 제거)
                 let result = null;
-                const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
                 let lastModelError = null;
                 for (const modelName of models) {
                     try {
